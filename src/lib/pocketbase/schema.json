@@ -1,0 +1,1254 @@
+{
+  "generatedAt": "2026-11-25T14:58:42.450Z",
+  "collections": [
+    {
+      "name": "users",
+      "type": "auth",
+      "apiRules": {
+        "list": "@request.auth.id != '' && (@request.auth.role = 'administrador' || id = @request.auth.id)",
+        "view": "@request.auth.id != '' && (@request.auth.role = 'administrador' || id = @request.auth.id)",
+        "create": "@request.auth.id != '' && @request.auth.role = 'administrador' && @request.body.role != 'administrador'",
+        "update": "@request.auth.id != '' && (@request.auth.role = 'administrador' || (id = @request.auth.id && @request.body.role:changed = false && @request.body.active:changed = false))",
+        "delete": "@request.auth.id != '' && @request.auth.role = 'administrador' && id != @request.auth.id"
+      },
+      "fields": [
+        {
+          "name": "name",
+          "type": "text",
+          "required": false,
+          "system": false
+        },
+        {
+          "name": "avatar",
+          "type": "file",
+          "required": false,
+          "system": false
+        },
+        {
+          "name": "created",
+          "type": "autodate",
+          "required": false,
+          "system": false,
+          "autodateTriggers": ["onCreate"]
+        },
+        {
+          "name": "updated",
+          "type": "autodate",
+          "required": false,
+          "system": false,
+          "autodateTriggers": ["onCreate", "onUpdate"]
+        },
+        {
+          "name": "role",
+          "type": "select",
+          "required": true,
+          "system": false,
+          "selectValues": ["administrador", "financeiro", "operacional"]
+        },
+        {
+          "name": "active",
+          "type": "bool",
+          "required": false,
+          "system": false
+        }
+      ],
+      "indexes": [
+        "CREATE UNIQUE INDEX `idx_tokenKey__pb_users_auth_` ON `users` (`tokenKey`)",
+        "CREATE UNIQUE INDEX `idx_email__pb_users_auth_` ON `users` (`email`) WHERE `email` != ''"
+      ]
+    },
+    {
+      "name": "financial_accounts",
+      "type": "base",
+      "apiRules": {
+        "list": "@request.auth.id != '' && @request.auth.active = true",
+        "view": "@request.auth.id != '' && @request.auth.active = true",
+        "create": "@request.auth.id != '' && @request.auth.active = true && @request.auth.role = 'administrador'",
+        "update": "@request.auth.id != '' && @request.auth.active = true && @request.auth.role = 'administrador'",
+        "delete": "@request.auth.id != '' && @request.auth.active = true && @request.auth.role = 'administrador'"
+      },
+      "fields": [
+        {
+          "name": "name",
+          "type": "text",
+          "required": true,
+          "system": false
+        },
+        {
+          "name": "type",
+          "type": "select",
+          "required": true,
+          "system": false,
+          "selectValues": ["banco", "dinheiro"]
+        },
+        {
+          "name": "active",
+          "type": "bool",
+          "required": false,
+          "system": false
+        },
+        {
+          "name": "created",
+          "type": "autodate",
+          "required": false,
+          "system": false,
+          "autodateTriggers": ["onCreate"]
+        },
+        {
+          "name": "updated",
+          "type": "autodate",
+          "required": false,
+          "system": false,
+          "autodateTriggers": ["onCreate", "onUpdate"]
+        }
+      ],
+      "indexes": ["CREATE UNIQUE INDEX idx_financial_accounts_name ON financial_accounts (name)"]
+    },
+    {
+      "name": "vehicles",
+      "type": "base",
+      "apiRules": {
+        "list": "@request.auth.id != '' && @request.auth.active = true",
+        "view": "@request.auth.id != '' && @request.auth.active = true",
+        "create": "@request.auth.id != '' && @request.auth.active = true && (@request.auth.role = 'administrador' || @request.auth.role = 'operacional')",
+        "update": "@request.auth.id != '' && @request.auth.active = true && (@request.auth.role = 'administrador' || @request.auth.role = 'operacional')",
+        "delete": "@request.auth.id != '' && @request.auth.active = true && @request.auth.role = 'administrador'"
+      },
+      "fields": [
+        {
+          "name": "brand",
+          "type": "text",
+          "required": true,
+          "system": false
+        },
+        {
+          "name": "model",
+          "type": "text",
+          "required": true,
+          "system": false
+        },
+        {
+          "name": "year",
+          "type": "number",
+          "required": true,
+          "system": false
+        },
+        {
+          "name": "plate",
+          "type": "text",
+          "required": true,
+          "system": false
+        },
+        {
+          "name": "renavam",
+          "type": "text",
+          "required": false,
+          "system": false
+        },
+        {
+          "name": "chassis",
+          "type": "text",
+          "required": false,
+          "system": false
+        },
+        {
+          "name": "color",
+          "type": "text",
+          "required": false,
+          "system": false
+        },
+        {
+          "name": "daily_rate_cents",
+          "type": "number",
+          "required": false,
+          "system": false
+        },
+        {
+          "name": "acquisition_value_cents",
+          "type": "number",
+          "required": false,
+          "system": false
+        },
+        {
+          "name": "insurance_cents",
+          "type": "number",
+          "required": false,
+          "system": false
+        },
+        {
+          "name": "financing_cents",
+          "type": "number",
+          "required": false,
+          "system": false
+        },
+        {
+          "name": "odometer_km",
+          "type": "number",
+          "required": false,
+          "system": false
+        },
+        {
+          "name": "status",
+          "type": "select",
+          "required": true,
+          "system": false,
+          "selectValues": ["disponivel", "alugado", "manutencao", "inativo"]
+        },
+        {
+          "name": "photos",
+          "type": "file",
+          "required": false,
+          "system": false
+        },
+        {
+          "name": "documents",
+          "type": "file",
+          "required": false,
+          "system": false
+        },
+        {
+          "name": "notes",
+          "type": "text",
+          "required": false,
+          "system": false
+        },
+        {
+          "name": "created_by",
+          "type": "relation",
+          "required": false,
+          "system": false,
+          "collectionRef": "users"
+        },
+        {
+          "name": "created",
+          "type": "autodate",
+          "required": false,
+          "system": false,
+          "autodateTriggers": ["onCreate"]
+        },
+        {
+          "name": "updated",
+          "type": "autodate",
+          "required": false,
+          "system": false,
+          "autodateTriggers": ["onCreate", "onUpdate"]
+        }
+      ],
+      "indexes": [
+        "CREATE UNIQUE INDEX idx_vehicles_plate ON vehicles (plate)",
+        "CREATE INDEX idx_vehicles_status ON vehicles (status)"
+      ]
+    },
+    {
+      "name": "clients",
+      "type": "base",
+      "apiRules": {
+        "list": "@request.auth.id != '' && @request.auth.active = true",
+        "view": "@request.auth.id != '' && @request.auth.active = true",
+        "create": "@request.auth.id != '' && @request.auth.active = true && (@request.auth.role = 'administrador' || @request.auth.role = 'operacional')",
+        "update": "@request.auth.id != '' && @request.auth.active = true && (@request.auth.role = 'administrador' || @request.auth.role = 'operacional')",
+        "delete": "@request.auth.id != '' && @request.auth.active = true && @request.auth.role = 'administrador'"
+      },
+      "fields": [
+        {
+          "name": "full_name",
+          "type": "text",
+          "required": true,
+          "system": false
+        },
+        {
+          "name": "cpf",
+          "type": "text",
+          "required": true,
+          "system": false
+        },
+        {
+          "name": "rg",
+          "type": "text",
+          "required": false,
+          "system": false
+        },
+        {
+          "name": "cnh",
+          "type": "text",
+          "required": true,
+          "system": false
+        },
+        {
+          "name": "cnh_expiry",
+          "type": "text",
+          "required": false,
+          "system": false
+        },
+        {
+          "name": "phone",
+          "type": "text",
+          "required": true,
+          "system": false
+        },
+        {
+          "name": "email",
+          "type": "email",
+          "required": false,
+          "system": false
+        },
+        {
+          "name": "address",
+          "type": "text",
+          "required": false,
+          "system": false
+        },
+        {
+          "name": "references_notes",
+          "type": "text",
+          "required": false,
+          "system": false
+        },
+        {
+          "name": "notes",
+          "type": "text",
+          "required": false,
+          "system": false
+        },
+        {
+          "name": "documents",
+          "type": "file",
+          "required": false,
+          "system": false
+        },
+        {
+          "name": "status",
+          "type": "select",
+          "required": true,
+          "system": false,
+          "selectValues": ["ativo", "bloqueado", "inativo"]
+        },
+        {
+          "name": "created_by",
+          "type": "relation",
+          "required": false,
+          "system": false,
+          "collectionRef": "users"
+        },
+        {
+          "name": "created",
+          "type": "autodate",
+          "required": false,
+          "system": false,
+          "autodateTriggers": ["onCreate"]
+        },
+        {
+          "name": "updated",
+          "type": "autodate",
+          "required": false,
+          "system": false,
+          "autodateTriggers": ["onCreate", "onUpdate"]
+        }
+      ],
+      "indexes": [
+        "CREATE UNIQUE INDEX idx_clients_cpf ON clients (cpf)",
+        "CREATE INDEX idx_clients_name ON clients (full_name)"
+      ]
+    },
+    {
+      "name": "contracts",
+      "type": "base",
+      "apiRules": {
+        "list": "@request.auth.id != '' && @request.auth.active = true",
+        "view": "@request.auth.id != '' && @request.auth.active = true",
+        "create": null,
+        "update": null,
+        "delete": null
+      },
+      "fields": [
+        {
+          "name": "contract_number",
+          "type": "text",
+          "required": true,
+          "system": false
+        },
+        {
+          "name": "client",
+          "type": "relation",
+          "required": true,
+          "system": false,
+          "collectionRef": "clients"
+        },
+        {
+          "name": "vehicle",
+          "type": "relation",
+          "required": true,
+          "system": false,
+          "collectionRef": "vehicles"
+        },
+        {
+          "name": "start_date",
+          "type": "text",
+          "required": true,
+          "system": false
+        },
+        {
+          "name": "end_date",
+          "type": "text",
+          "required": true,
+          "system": false
+        },
+        {
+          "name": "first_due_date",
+          "type": "text",
+          "required": true,
+          "system": false
+        },
+        {
+          "name": "frequency",
+          "type": "select",
+          "required": true,
+          "system": false,
+          "selectValues": ["semanal", "quinzenal", "mensal"]
+        },
+        {
+          "name": "installment_count",
+          "type": "number",
+          "required": true,
+          "system": false
+        },
+        {
+          "name": "installment_value_cents",
+          "type": "number",
+          "required": true,
+          "system": false
+        },
+        {
+          "name": "total_value_cents",
+          "type": "number",
+          "required": true,
+          "system": false
+        },
+        {
+          "name": "security_deposit_cents",
+          "type": "number",
+          "required": false,
+          "system": false
+        },
+        {
+          "name": "mileage_limit_km",
+          "type": "number",
+          "required": false,
+          "system": false
+        },
+        {
+          "name": "excess_km_rate_cents",
+          "type": "number",
+          "required": false,
+          "system": false
+        },
+        {
+          "name": "status",
+          "type": "select",
+          "required": true,
+          "system": false,
+          "selectValues": ["ativo", "encerrado", "cancelado"]
+        },
+        {
+          "name": "terms",
+          "type": "text",
+          "required": false,
+          "system": false
+        },
+        {
+          "name": "closed_at",
+          "type": "text",
+          "required": false,
+          "system": false
+        },
+        {
+          "name": "created_by",
+          "type": "relation",
+          "required": true,
+          "system": false,
+          "collectionRef": "users"
+        },
+        {
+          "name": "created",
+          "type": "autodate",
+          "required": false,
+          "system": false,
+          "autodateTriggers": ["onCreate"]
+        },
+        {
+          "name": "updated",
+          "type": "autodate",
+          "required": false,
+          "system": false,
+          "autodateTriggers": ["onCreate", "onUpdate"]
+        }
+      ],
+      "indexes": [
+        "CREATE UNIQUE INDEX idx_contracts_number ON contracts (contract_number)",
+        "CREATE INDEX idx_contracts_vehicle_dates ON contracts (vehicle, start_date, end_date)",
+        "CREATE INDEX idx_contracts_client ON contracts (client)",
+        "CREATE INDEX idx_contracts_status ON contracts (status)"
+      ]
+    },
+    {
+      "name": "receivables",
+      "type": "base",
+      "apiRules": {
+        "list": "@request.auth.id != '' && @request.auth.active = true",
+        "view": "@request.auth.id != '' && @request.auth.active = true",
+        "create": null,
+        "update": null,
+        "delete": null
+      },
+      "fields": [
+        {
+          "name": "contract",
+          "type": "relation",
+          "required": true,
+          "system": false,
+          "collectionRef": "contracts"
+        },
+        {
+          "name": "due_date",
+          "type": "text",
+          "required": true,
+          "system": false
+        },
+        {
+          "name": "installment_number",
+          "type": "number",
+          "required": true,
+          "system": false
+        },
+        {
+          "name": "base_amount_cents",
+          "type": "number",
+          "required": true,
+          "system": false
+        },
+        {
+          "name": "discount_cents",
+          "type": "number",
+          "required": false,
+          "system": false
+        },
+        {
+          "name": "interest_cents",
+          "type": "number",
+          "required": false,
+          "system": false
+        },
+        {
+          "name": "penalty_cents",
+          "type": "number",
+          "required": false,
+          "system": false
+        },
+        {
+          "name": "received_cents",
+          "type": "number",
+          "required": false,
+          "system": false
+        },
+        {
+          "name": "status",
+          "type": "select",
+          "required": true,
+          "system": false,
+          "selectValues": ["aguardando", "parcial", "pago", "cancelado"]
+        },
+        {
+          "name": "notes",
+          "type": "text",
+          "required": false,
+          "system": false
+        },
+        {
+          "name": "created_by",
+          "type": "relation",
+          "required": true,
+          "system": false,
+          "collectionRef": "users"
+        },
+        {
+          "name": "created",
+          "type": "autodate",
+          "required": false,
+          "system": false,
+          "autodateTriggers": ["onCreate"]
+        },
+        {
+          "name": "updated",
+          "type": "autodate",
+          "required": false,
+          "system": false,
+          "autodateTriggers": ["onCreate", "onUpdate"]
+        }
+      ],
+      "indexes": [
+        "CREATE UNIQUE INDEX idx_receivables_contract_installment ON receivables (contract, installment_number)",
+        "CREATE INDEX idx_receivables_due ON receivables (due_date)",
+        "CREATE INDEX idx_receivables_status ON receivables (status)"
+      ]
+    },
+    {
+      "name": "payments",
+      "type": "base",
+      "apiRules": {
+        "list": "@request.auth.id != '' && @request.auth.active = true",
+        "view": "@request.auth.id != '' && @request.auth.active = true",
+        "create": null,
+        "update": null,
+        "delete": null
+      },
+      "fields": [
+        {
+          "name": "receivable",
+          "type": "relation",
+          "required": true,
+          "system": false,
+          "collectionRef": "receivables"
+        },
+        {
+          "name": "amount_cents",
+          "type": "number",
+          "required": true,
+          "system": false
+        },
+        {
+          "name": "method",
+          "type": "select",
+          "required": true,
+          "system": false,
+          "selectValues": ["pix", "dinheiro", "transferencia", "boleto", "cartao"]
+        },
+        {
+          "name": "paid_on",
+          "type": "text",
+          "required": true,
+          "system": false
+        },
+        {
+          "name": "receipt_number",
+          "type": "text",
+          "required": true,
+          "system": false
+        },
+        {
+          "name": "notes",
+          "type": "text",
+          "required": false,
+          "system": false
+        },
+        {
+          "name": "created_by",
+          "type": "relation",
+          "required": true,
+          "system": false,
+          "collectionRef": "users"
+        },
+        {
+          "name": "created",
+          "type": "autodate",
+          "required": false,
+          "system": false,
+          "autodateTriggers": ["onCreate"]
+        },
+        {
+          "name": "updated",
+          "type": "autodate",
+          "required": false,
+          "system": false,
+          "autodateTriggers": ["onCreate", "onUpdate"]
+        }
+      ],
+      "indexes": [
+        "CREATE UNIQUE INDEX idx_payments_receipt ON payments (receipt_number)",
+        "CREATE INDEX idx_payments_receivable ON payments (receivable)",
+        "CREATE INDEX idx_payments_paid_on ON payments (paid_on)"
+      ]
+    },
+    {
+      "name": "financial_entries",
+      "type": "base",
+      "apiRules": {
+        "list": "@request.auth.id != '' && @request.auth.active = true",
+        "view": "@request.auth.id != '' && @request.auth.active = true",
+        "create": "@request.auth.id != '' && @request.auth.active = true && (@request.auth.role = 'administrador' || @request.auth.role = 'financeiro')",
+        "update": "@request.auth.id != '' && @request.auth.active = true && (@request.auth.role = 'administrador' || @request.auth.role = 'financeiro')",
+        "delete": "@request.auth.id != '' && @request.auth.active = true && @request.auth.role = 'administrador'"
+      },
+      "fields": [
+        {
+          "name": "entry_date",
+          "type": "text",
+          "required": true,
+          "system": false
+        },
+        {
+          "name": "nature",
+          "type": "select",
+          "required": true,
+          "system": false,
+          "selectValues": ["entrada", "saida"]
+        },
+        {
+          "name": "category",
+          "type": "select",
+          "required": true,
+          "system": false,
+          "selectValues": [
+            "locacao",
+            "quilometragem_excedente",
+            "juros_multas_contratuais",
+            "outras_receitas",
+            "seguro",
+            "manutencao",
+            "pneus",
+            "ipva",
+            "licenciamento",
+            "financiamento",
+            "impostos",
+            "rastreamento",
+            "despesas_administrativas",
+            "outras_despesas"
+          ]
+        },
+        {
+          "name": "amount_cents",
+          "type": "number",
+          "required": true,
+          "system": false
+        },
+        {
+          "name": "description",
+          "type": "text",
+          "required": true,
+          "system": false
+        },
+        {
+          "name": "account",
+          "type": "relation",
+          "required": true,
+          "system": false,
+          "collectionRef": "financial_accounts"
+        },
+        {
+          "name": "vehicle",
+          "type": "relation",
+          "required": false,
+          "system": false,
+          "collectionRef": "vehicles"
+        },
+        {
+          "name": "client",
+          "type": "relation",
+          "required": false,
+          "system": false,
+          "collectionRef": "clients"
+        },
+        {
+          "name": "contract",
+          "type": "relation",
+          "required": false,
+          "system": false,
+          "collectionRef": "contracts"
+        },
+        {
+          "name": "payment",
+          "type": "relation",
+          "required": false,
+          "system": false,
+          "collectionRef": "payments"
+        },
+        {
+          "name": "automatic",
+          "type": "bool",
+          "required": false,
+          "system": false
+        },
+        {
+          "name": "created_by",
+          "type": "relation",
+          "required": true,
+          "system": false,
+          "collectionRef": "users"
+        },
+        {
+          "name": "created",
+          "type": "autodate",
+          "required": false,
+          "system": false,
+          "autodateTriggers": ["onCreate"]
+        },
+        {
+          "name": "updated",
+          "type": "autodate",
+          "required": false,
+          "system": false,
+          "autodateTriggers": ["onCreate", "onUpdate"]
+        }
+      ],
+      "indexes": [
+        "CREATE INDEX idx_financial_entries_date ON financial_entries (entry_date)",
+        "CREATE INDEX idx_financial_entries_vehicle ON financial_entries (vehicle)",
+        "CREATE UNIQUE INDEX idx_financial_entries_payment ON financial_entries (payment) WHERE payment != ''"
+      ]
+    },
+    {
+      "name": "contract_events",
+      "type": "base",
+      "apiRules": {
+        "list": "@request.auth.id != '' && @request.auth.active = true",
+        "view": "@request.auth.id != '' && @request.auth.active = true",
+        "create": null,
+        "update": null,
+        "delete": null
+      },
+      "fields": [
+        {
+          "name": "contract",
+          "type": "relation",
+          "required": true,
+          "system": false,
+          "collectionRef": "contracts"
+        },
+        {
+          "name": "action",
+          "type": "select",
+          "required": true,
+          "system": false,
+          "selectValues": ["criado", "renovado", "encerrado", "cancelado"]
+        },
+        {
+          "name": "details",
+          "type": "text",
+          "required": false,
+          "system": false
+        },
+        {
+          "name": "responsible",
+          "type": "relation",
+          "required": true,
+          "system": false,
+          "collectionRef": "users"
+        },
+        {
+          "name": "created",
+          "type": "autodate",
+          "required": false,
+          "system": false,
+          "autodateTriggers": ["onCreate"]
+        },
+        {
+          "name": "updated",
+          "type": "autodate",
+          "required": false,
+          "system": false,
+          "autodateTriggers": ["onCreate", "onUpdate"]
+        }
+      ],
+      "indexes": ["CREATE INDEX idx_contract_events_contract ON contract_events (contract)"]
+    },
+    {
+      "name": "security_deposits",
+      "type": "base",
+      "apiRules": {
+        "list": "@request.auth.id != '' && @request.auth.active = true",
+        "view": "@request.auth.id != '' && @request.auth.active = true",
+        "create": "@request.auth.id != '' && @request.auth.active = true && (@request.auth.role = 'administrador' || @request.auth.role = 'financeiro')",
+        "update": "@request.auth.id != '' && @request.auth.active = true && (@request.auth.role = 'administrador' || @request.auth.role = 'financeiro')",
+        "delete": "@request.auth.id != '' && @request.auth.active = true && @request.auth.role = 'administrador'"
+      },
+      "fields": [
+        {
+          "name": "contract",
+          "type": "relation",
+          "required": true,
+          "system": false,
+          "collectionRef": "contracts"
+        },
+        {
+          "name": "movement_date",
+          "type": "text",
+          "required": true,
+          "system": false
+        },
+        {
+          "name": "type",
+          "type": "select",
+          "required": true,
+          "system": false,
+          "selectValues": ["recebimento", "devolucao", "retencao"]
+        },
+        {
+          "name": "amount_cents",
+          "type": "number",
+          "required": true,
+          "system": false
+        },
+        {
+          "name": "method",
+          "type": "select",
+          "required": true,
+          "system": false,
+          "selectValues": ["pix", "dinheiro", "transferencia", "boleto", "cartao"]
+        },
+        {
+          "name": "notes",
+          "type": "text",
+          "required": false,
+          "system": false
+        },
+        {
+          "name": "proof",
+          "type": "file",
+          "required": false,
+          "system": false
+        },
+        {
+          "name": "created_by",
+          "type": "relation",
+          "required": true,
+          "system": false,
+          "collectionRef": "users"
+        },
+        {
+          "name": "created",
+          "type": "autodate",
+          "required": false,
+          "system": false,
+          "autodateTriggers": ["onCreate"]
+        },
+        {
+          "name": "updated",
+          "type": "autodate",
+          "required": false,
+          "system": false,
+          "autodateTriggers": ["onCreate", "onUpdate"]
+        }
+      ],
+      "indexes": ["CREATE INDEX idx_security_deposits_contract ON security_deposits (contract)"]
+    },
+    {
+      "name": "inspections",
+      "type": "base",
+      "apiRules": {
+        "list": "@request.auth.id != '' && @request.auth.active = true",
+        "view": "@request.auth.id != '' && @request.auth.active = true",
+        "create": "@request.auth.id != '' && @request.auth.active = true && (@request.auth.role = 'administrador' || @request.auth.role = 'operacional')",
+        "update": "@request.auth.id != '' && @request.auth.active = true && (@request.auth.role = 'administrador' || @request.auth.role = 'operacional')",
+        "delete": "@request.auth.id != '' && @request.auth.active = true && @request.auth.role = 'administrador'"
+      },
+      "fields": [
+        {
+          "name": "contract",
+          "type": "relation",
+          "required": true,
+          "system": false,
+          "collectionRef": "contracts"
+        },
+        {
+          "name": "vehicle",
+          "type": "relation",
+          "required": true,
+          "system": false,
+          "collectionRef": "vehicles"
+        },
+        {
+          "name": "client",
+          "type": "relation",
+          "required": true,
+          "system": false,
+          "collectionRef": "clients"
+        },
+        {
+          "name": "type",
+          "type": "select",
+          "required": true,
+          "system": false,
+          "selectValues": ["entrega", "devolucao"]
+        },
+        {
+          "name": "inspection_date",
+          "type": "text",
+          "required": true,
+          "system": false
+        },
+        {
+          "name": "odometer_km",
+          "type": "number",
+          "required": false,
+          "system": false
+        },
+        {
+          "name": "fuel_level",
+          "type": "select",
+          "required": true,
+          "system": false,
+          "selectValues": ["reserva", "1/4", "1/2", "3/4", "cheio"]
+        },
+        {
+          "name": "damages",
+          "type": "text",
+          "required": false,
+          "system": false
+        },
+        {
+          "name": "accessories",
+          "type": "text",
+          "required": false,
+          "system": false
+        },
+        {
+          "name": "photos",
+          "type": "file",
+          "required": false,
+          "system": false
+        },
+        {
+          "name": "client_confirmed",
+          "type": "bool",
+          "required": false,
+          "system": false
+        },
+        {
+          "name": "created_by",
+          "type": "relation",
+          "required": true,
+          "system": false,
+          "collectionRef": "users"
+        },
+        {
+          "name": "created",
+          "type": "autodate",
+          "required": false,
+          "system": false,
+          "autodateTriggers": ["onCreate"]
+        },
+        {
+          "name": "updated",
+          "type": "autodate",
+          "required": false,
+          "system": false,
+          "autodateTriggers": ["onCreate", "onUpdate"]
+        }
+      ],
+      "indexes": [
+        "CREATE INDEX idx_inspections_vehicle ON inspections (vehicle)",
+        "CREATE INDEX idx_inspections_contract ON inspections (contract)"
+      ]
+    },
+    {
+      "name": "maintenances",
+      "type": "base",
+      "apiRules": {
+        "list": "@request.auth.id != '' && @request.auth.active = true",
+        "view": "@request.auth.id != '' && @request.auth.active = true",
+        "create": "@request.auth.id != '' && @request.auth.active = true && (@request.auth.role = 'administrador' || @request.auth.role = 'operacional')",
+        "update": "@request.auth.id != '' && @request.auth.active = true && (@request.auth.role = 'administrador' || @request.auth.role = 'operacional')",
+        "delete": "@request.auth.id != '' && @request.auth.active = true && @request.auth.role = 'administrador'"
+      },
+      "fields": [
+        {
+          "name": "vehicle",
+          "type": "relation",
+          "required": true,
+          "system": false,
+          "collectionRef": "vehicles"
+        },
+        {
+          "name": "service_type",
+          "type": "text",
+          "required": true,
+          "system": false
+        },
+        {
+          "name": "description",
+          "type": "text",
+          "required": true,
+          "system": false
+        },
+        {
+          "name": "provider",
+          "type": "text",
+          "required": false,
+          "system": false
+        },
+        {
+          "name": "service_date",
+          "type": "text",
+          "required": true,
+          "system": false
+        },
+        {
+          "name": "amount_cents",
+          "type": "number",
+          "required": false,
+          "system": false
+        },
+        {
+          "name": "next_service_date",
+          "type": "text",
+          "required": false,
+          "system": false
+        },
+        {
+          "name": "next_odometer_km",
+          "type": "number",
+          "required": false,
+          "system": false
+        },
+        {
+          "name": "status",
+          "type": "select",
+          "required": true,
+          "system": false,
+          "selectValues": ["agendada", "concluida", "cancelada"]
+        },
+        {
+          "name": "financial_entry",
+          "type": "relation",
+          "required": false,
+          "system": false,
+          "collectionRef": "financial_entries"
+        },
+        {
+          "name": "created_by",
+          "type": "relation",
+          "required": true,
+          "system": false,
+          "collectionRef": "users"
+        },
+        {
+          "name": "created",
+          "type": "autodate",
+          "required": false,
+          "system": false,
+          "autodateTriggers": ["onCreate"]
+        },
+        {
+          "name": "updated",
+          "type": "autodate",
+          "required": false,
+          "system": false,
+          "autodateTriggers": ["onCreate", "onUpdate"]
+        }
+      ],
+      "indexes": [
+        "CREATE INDEX idx_maintenances_vehicle ON maintenances (vehicle)",
+        "CREATE INDEX idx_maintenances_next_date ON maintenances (next_service_date)"
+      ]
+    },
+    {
+      "name": "fines",
+      "type": "base",
+      "apiRules": {
+        "list": "@request.auth.id != '' && @request.auth.active = true",
+        "view": "@request.auth.id != '' && @request.auth.active = true",
+        "create": "@request.auth.id != '' && @request.auth.active = true && (@request.auth.role = 'administrador' || @request.auth.role = 'operacional')",
+        "update": "@request.auth.id != '' && @request.auth.active = true && @request.auth.role = 'administrador'",
+        "delete": "@request.auth.id != '' && @request.auth.active = true && @request.auth.role = 'administrador'"
+      },
+      "fields": [
+        {
+          "name": "vehicle",
+          "type": "relation",
+          "required": true,
+          "system": false,
+          "collectionRef": "vehicles"
+        },
+        {
+          "name": "contract",
+          "type": "relation",
+          "required": false,
+          "system": false,
+          "collectionRef": "contracts"
+        },
+        {
+          "name": "suggested_client",
+          "type": "relation",
+          "required": false,
+          "system": false,
+          "collectionRef": "clients"
+        },
+        {
+          "name": "assigned_client",
+          "type": "relation",
+          "required": false,
+          "system": false,
+          "collectionRef": "clients"
+        },
+        {
+          "name": "infraction",
+          "type": "text",
+          "required": true,
+          "system": false
+        },
+        {
+          "name": "infraction_date",
+          "type": "text",
+          "required": true,
+          "system": false
+        },
+        {
+          "name": "due_date",
+          "type": "text",
+          "required": false,
+          "system": false
+        },
+        {
+          "name": "amount_cents",
+          "type": "number",
+          "required": true,
+          "system": false
+        },
+        {
+          "name": "status",
+          "type": "select",
+          "required": true,
+          "system": false,
+          "selectValues": ["pendente", "confirmada", "paga", "contestada"]
+        },
+        {
+          "name": "admin_confirmed",
+          "type": "bool",
+          "required": false,
+          "system": false
+        },
+        {
+          "name": "created_by",
+          "type": "relation",
+          "required": true,
+          "system": false,
+          "collectionRef": "users"
+        },
+        {
+          "name": "confirmed_by",
+          "type": "relation",
+          "required": false,
+          "system": false,
+          "collectionRef": "users"
+        },
+        {
+          "name": "created",
+          "type": "autodate",
+          "required": false,
+          "system": false,
+          "autodateTriggers": ["onCreate"]
+        },
+        {
+          "name": "updated",
+          "type": "autodate",
+          "required": false,
+          "system": false,
+          "autodateTriggers": ["onCreate", "onUpdate"]
+        }
+      ],
+      "indexes": [
+        "CREATE INDEX idx_fines_vehicle ON fines (vehicle)",
+        "CREATE INDEX idx_fines_status ON fines (status)"
+      ]
+    }
+  ]
+}
